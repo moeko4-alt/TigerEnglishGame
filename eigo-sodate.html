@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#8fd3ff">
+<title>えいご そだて</title>
+<meta name="claude:search" content="しょうがくせい むけの えいたんご ゲーム。えいごの よみあげを きいて 4まいの えから こたえを えらび、おにくを あつめて たまごから うまれた いきものを そだてる。へんしん、ボスせん、ずかん つき。Kids English vocabulary listening quiz with a pet-raising evolution game.">
+<style>
+:root{
+  --sky1:#8fd3ff; --sky2:#d9f3ff; --grass:#a6e07a;
+  --ink:#3b3355; --ok:#34c759; --ng:#ff6b6b; --gold:#ffc83d;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation}
+body{
+  font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","BIZ UDPGothic","Meiryo","Noto Sans JP",system-ui,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 62%,var(--grass) 62%,#8ccf5e 100%);
+}
+button{font-family:inherit;color:inherit;border:none;cursor:pointer;touch-action:manipulation}
+.screen{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;
+  padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.screen.active{display:flex}
+
+.big{font-size:clamp(24px,6.5vw,34px);font-weight:bold;padding:16px 26px;border-radius:26px;
+  background:#ff9f43;color:#fff;box-shadow:0 7px 0 #d9771a;min-width:min(78vw,360px);margin:8px 0;
+  letter-spacing:.05em;transition:transform .08s}
+.big:active{transform:translateY(5px);box-shadow:0 2px 0 #d9771a}
+.big.blue{background:#4aa3ff;box-shadow:0 7px 0 #2a78c8}
+.big.blue:active{box-shadow:0 2px 0 #2a78c8}
+.big.red{background:#ff5d5d;box-shadow:0 7px 0 #c73636}
+.big.red:active{box-shadow:0 2px 0 #c73636}
+.big.green{background:#3cc26b;box-shadow:0 7px 0 #24914b}
+.big.green:active{box-shadow:0 2px 0 #24914b}
+.big.sub{font-size:clamp(20px,5.5vw,26px);padding:12px 20px}
+
+/* ---------- home ---------- */
+.title{font-size:clamp(30px,9vw,46px);margin:4px 0 0;color:#fff;
+  text-shadow:0 3px 0 #3d8fd6,0 0 12px rgba(0,0,0,.08);letter-spacing:.08em}
+.home-creature{width:min(70vw,42vh,340px);aspect-ratio:1;margin-top:4px;cursor:pointer}
+.home-creature svg{width:100%;height:100%;overflow:visible}
+.cname{font-size:clamp(22px,6vw,30px);font-weight:bold;background:#fff;padding:6px 22px;border-radius:20px;
+  box-shadow:0 4px 0 rgba(0,0,0,.1);margin-top:-6px;text-align:center}
+.meatbox{width:min(86vw,380px);margin:12px 0 6px;background:rgba(255,255,255,.85);border-radius:20px;padding:10px 14px;text-align:center}
+.meatbar{height:22px;background:#f1e6da;border-radius:12px;overflow:hidden;margin-bottom:6px}
+.meatbar>div{height:100%;width:0;background:linear-gradient(90deg,#ff9a76,#ff6b4a);border-radius:12px;transition:width .6s}
+.meattext{font-size:clamp(17px,4.6vw,21px);font-weight:bold}
+.btns{display:flex;flex-direction:column;align-items:center;margin-top:auto}
+.lvl{font-size:16px;opacity:.75;margin-top:2px}
+
+/* ---------- quiz ---------- */
+.qtop{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.small{background:#fff;border-radius:16px;font-size:24px;width:52px;height:52px;box-shadow:0 4px 0 rgba(0,0,0,.12);font-weight:bold}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.dots span{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.7);border:2px solid #fff}
+.dots span.now{background:#ffe066;transform:scale(1.25)}
+.dots span.o{background:var(--ok)}
+.dots span.x{background:#c9c4d6}
+.qmeat{background:#fff;border-radius:16px;padding:8px 12px;font-size:22px;font-weight:bold;box-shadow:0 4px 0 rgba(0,0,0,.12);min-width:72px;text-align:center}
+.qstage{width:100%;display:flex;align-items:center;justify-content:center;gap:4vw;margin:6px 0;height:min(22vh,230px)}
+.qcreature,.qboss{height:100%;aspect-ratio:1;position:relative}
+.qcreature svg,.qboss svg{width:100%;height:100%;overflow:visible}
+.speak{width:min(26vw,15vh,160px);height:min(26vw,15vh,160px);border-radius:50%;background:#fff;font-size:min(13vw,7.5vh,58px);
+  box-shadow:0 7px 0 #b9c7d6;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.speak:active{transform:translateY(5px);box-shadow:0 2px 0 #b9c7d6}
+.speak.talking{animation:pulse .6s ease-in-out infinite}
+.fallback{font-size:28px;font-weight:bold;background:#fff;border-radius:12px;padding:2px 12px;display:none}
+.hpwrap{width:min(90vw,420px);display:none;align-items:center;gap:8px;font-weight:bold;font-size:18px}
+.hpbar{flex:1;height:18px;background:#fff;border-radius:10px;overflow:hidden;border:3px solid #fff}
+.hpbar>div{height:100%;background:linear-gradient(90deg,#b05cff,#7b3fa0);width:100%;transition:width .5s}
+.grid{flex:1;width:100%;max-width:560px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px;margin-top:8px;min-height:0}
+.card{background:#fff;border-radius:24px;box-shadow:0 7px 0 #c8d3df;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;min-height:0;overflow:hidden;transition:transform .1s, background .2s}
+.card:active{transform:translateY(4px)}
+.card .pic{font-size:clamp(44px,min(17vw,11vh),120px);line-height:1.1}
+.card .ja{font-size:clamp(15px,4.2vw,20px);font-weight:bold;opacity:.7;margin-top:2px}
+.card.ok{background:#d7ffe2;box-shadow:0 7px 0 var(--ok);outline:5px solid var(--ok)}
+.card.ng{background:#ffe1e1;box-shadow:0 7px 0 var(--ng);animation:shake .4s}
+.card.dim{opacity:.45}
+.colordot{width:clamp(56px,min(20vw,12vh),120px);aspect-ratio:1;border-radius:50%;border:4px solid #ddd;box-shadow:inset 0 -8px 0 rgba(0,0,0,.12)}
+.numpic{display:flex;flex-direction:column;align-items:center}
+.numpic b{font-size:clamp(44px,min(15vw,9vh),100px);line-height:1;color:#ff7a45}
+.numdots{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:4px}
+.numdots i{width:clamp(9px,2.6vw,15px);aspect-ratio:1;border-radius:50%;background:#4aa3ff;display:block}
+
+.fb{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;z-index:20;display:none}
+.fb .t{font-size:clamp(48px,15vw,90px);font-weight:900;color:#ffdd33;-webkit-text-stroke:3px #ff7a00;
+  text-shadow:0 6px 0 #ff7a00,0 0 30px #fff;white-space:nowrap}
+.fb .t.ng{color:#fff;-webkit-text-stroke:3px #7a8ab0;text-shadow:0 5px 0 #7a8ab0;font-size:clamp(36px,11vw,64px)}
+.fb .s{font-size:clamp(22px,6vw,32px);font-weight:bold;background:#fff;border-radius:18px;padding:8px 16px;margin-top:10px;display:inline-block;white-space:nowrap}
+.fb.show{display:block;animation:pop .35s ease-out}
+
+/* ---------- result / evolve ---------- */
+.panel{background:rgba(255,255,255,.92);border-radius:28px;padding:18px;width:min(92vw,440px);text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.08)}
+.rt{font-size:clamp(28px,8vw,40px);font-weight:900;margin:6px 0}
+.rs{font-size:clamp(22px,6vw,30px);font-weight:bold;margin:6px 0}
+.stars{font-size:clamp(34px,10vw,50px);letter-spacing:2px}
+.res-creature,.evobox{width:min(64vw,40vh,320px);aspect-ratio:1;position:relative}
+.res-creature svg,.evobox svg{width:100%;height:100%;overflow:visible;position:absolute;inset:0}
+.evomsg{font-size:clamp(26px,7.5vw,38px);font-weight:900;color:#fff;text-shadow:0 3px 0 #3d8fd6;text-align:center;min-height:2.6em;display:flex;align-items:center;margin-top:4vh}
+.evoname{font-size:clamp(24px,7vw,34px);font-weight:bold;background:#fff;border-radius:20px;padding:6px 22px;visibility:hidden;text-align:center}
+#evolve{background:radial-gradient(circle at 50% 45%,#fff8c6 0%,#ffd36b 35%,#ff9f6b 100%)}
+#evolve .evomsg{text-shadow:0 3px 0 #d9771a}
+
+/* ---------- zukan ---------- */
+#zukan{overflow-y:auto}
+.zhead{width:100%;display:flex;align-items:center;gap:10px}
+.zhead h2{margin:0;font-size:30px;color:#fff;text-shadow:0 3px 0 #3d8fd6}
+.zcard{background:rgba(255,255,255,.93);border-radius:24px;padding:14px;margin-top:14px;width:min(94vw,520px);text-align:center;flex-shrink:0}
+.zcard h3{margin:4px 0;font-size:26px}
+.zmain{width:min(50vw,200px);aspect-ratio:1;margin:0 auto}
+.zmain svg{width:100%;height:100%;overflow:visible}
+.zmain.unknown svg{filter:brightness(0);opacity:.25}
+.zstrip{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}
+.zstrip div{width:52px;text-align:center;font-size:12px;font-weight:bold}
+.zstrip svg{width:52px;height:52px;overflow:visible}
+.zinfo{font-size:18px;font-weight:bold;margin-top:4px}
+.reset{margin:24px 0 10px;background:transparent;color:#55607a;text-decoration:underline;font-size:15px;flex-shrink:0}
+
+/* ---------- animation ---------- */
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}70%{transform:translate(-50%,-50%) scale(1.12);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes breathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-3px) scaleY(1.02)}}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-22%) rotate(-6deg)}50%{transform:translateY(0) rotate(0)}70%{transform:translateY(-12%) rotate(5deg)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(5deg)}}
+@keyframes flyUp{to{transform:translate(-30px,-130px) rotate(-40deg);opacity:0}}
+@keyframes dropDown{to{transform:translate(20px,60px) rotate(15deg);opacity:0}}
+@keyframes appear{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes flash{0%,100%{opacity:1;filter:none}50%{opacity:1;filter:brightness(3) saturate(0)}}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes floatUp{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1;transform:translate(0,-10px) scale(1.1)}100%{transform:translate(var(--dx,0),-140px) scale(1);opacity:0}}
+@keyframes hit{0%,100%{transform:translateX(0);filter:none}20%{transform:translateX(12px);filter:brightness(2.2)}40%{transform:translateX(-10px)}60%{transform:translateX(8px);filter:brightness(1.8)}}
+@keyframes defeat{to{transform:translateY(40%) rotate(25deg) scale(.7);opacity:.2}}
+@keyframes bossIdle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.03)}}
+.idle{animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.happy{animation:hop .9s ease-in-out 1;transform-origin:50% 100%}
+.wobble{animation:wobble .7s ease-in-out infinite;transform-origin:50% 90%}
+.flash{animation:flash .35s linear infinite}
+.appear{animation:appear .7s ease-out both}
+.bossidle{animation:bossIdle 1.6s ease-in-out infinite}
+.bosshit{animation:hit .5s ease-out 1}
+.bossdown{animation:defeat 1.2s ease-in forwards;transform-origin:50% 100%}
+svg .crack{opacity:0;transition:opacity .2s}
+.cracking svg .crack{opacity:1}
+svg .egg-top,svg .egg-bot{transform-box:fill-box;transform-origin:center}
+.hatched svg .egg-top{animation:flyUp .9s ease-out forwards}
+.hatched svg .egg-bot{animation:dropDown .9s ease-in forwards}
+.hatched svg .crack{opacity:0}
+svg .spark{transform-box:fill-box;transform-origin:center;animation:twinkle 1.4s ease-in-out infinite}
+.particle{position:fixed;pointer-events:none;font-size:34px;z-index:30;animation:floatUp 1.3s ease-out forwards}
+.dlg{position:fixed;inset:0;background:rgba(40,30,70,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.dlg.open{display:flex}
+.dlg .box{background:#fff;border-radius:26px;padding:22px 18px;width:min(92vw,400px);text-align:center;animation:appear .3s ease-out}
+.dlg p{font-size:clamp(20px,5.5vw,26px);font-weight:bold;margin:4px 0 14px;white-space:pre-line}
+.dlg .big{min-width:0;width:100%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ホーム -->
+<section id="home" class="screen">
+  <h1 class="title">えいご そだて</h1>
+  <div class="home-creature" id="homeCreature"></div>
+  <div class="cname" id="homeName"></div>
+  <div class="meatbox" id="meatBox">
+    <div class="meatbar"><div id="meatFill"></div></div>
+    <div class="meattext" id="meatText"></div>
+  </div>
+  <div class="btns" id="homeBtns"></div>
+</section>
+
+<!-- もんだい -->
+<section id="quiz" class="screen">
+  <div class="qtop">
+    <button class="small" id="quitBtn" aria-label="やめる">✕</button>
+    <div class="dots" id="dots"></div>
+    <div class="qmeat" id="qMeat">🍖0</div>
+  </div>
+  <div class="qstage">
+    <div class="qcreature" id="qCreature"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+      <button class="speak" id="speakBtn" aria-label="もういちど きく">🔊</button>
+      <div class="fallback" id="fallbackWord"></div>
+    </div>
+    <div class="qboss hidden" id="qBoss"></div>
+  </div>
+  <div class="hpwrap" id="hpWrap"><span>かいぶつ</span><div class="hpbar"><div id="hpFill"></div></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="fb" id="fb"></div>
+</section>
+
+<!-- けっか -->
+<section id="result" class="screen">
+  <div class="panel" style="margin-top:3vh">
+    <div class="rt" id="resTitle"></div>
+    <div class="stars" id="resStars"></div>
+    <div class="rs" id="resMeat"></div>
+  </div>
+  <div class="res-creature" id="resCreature"></div>
+  <div class="btns"><button class="big" id="resNext">つぎへ</button></div>
+</section>
+
+<!-- へんしん -->
+<section id="evolve" class="screen">
+  <div class="evomsg" id="evoMsg"></div>
+  <div class="evobox" id="evoBox"></div>
+  <div class="evoname" id="evoName"></div>
+  <div class="btns"><button class="big green" id="evoNext" style="visibility:hidden">やったね！</button></div>
+</section>
+
+<!-- ずかん -->
+<section id="zukan" class="screen">
+  <div class="zhead"><button class="small" id="zBack" aria-label="もどる">←</button><h2>📖 ずかん</h2></div>
+  <div id="zList" style="display:flex;flex-direction:column;align-items:center;width:100%"></div>
+  <button class="reset" id="resetBtn">さいしょから やりなおす</button>
+</section>
+
+<div class="dlg" id="dlg"><div class="box"><p id="dlgMsg"></p>
+  <button class="big red sub" id="dlgYes"></button><button class="big blue sub" id="dlgNo"></button></div></div>
+
+<script>
+'use strict';
+/* =========================================================
+   たんご（4グループ × 10ご）
+   ========================================================= */
+const WORDS = [
+  // どうぶつ
+  {w:'dog',ja:'いぬ',g:'animal',e:'🐶'},{w:'cat',ja:'ねこ',g:'animal',e:'🐱'},
+  {w:'rabbit',ja:'うさぎ',g:'animal',e:'🐰'},{w:'bird',ja:'とり',g:'animal',e:'🐦'},
+  {w:'fish',ja:'さかな',g:'animal',e:'🐟'},{w:'pig',ja:'ぶた',g:'animal',e:'🐷'},
+  {w:'cow',ja:'うし',g:'animal',e:'🐮'},{w:'horse',ja:'うま',g:'animal',e:'🐴'},
+  {w:'monkey',ja:'さる',g:'animal',e:'🐵'},{w:'elephant',ja:'ぞう',g:'animal',e:'🐘'},
+  // いろ
+  {w:'red',ja:'あか',g:'color',c:'#e53935'},{w:'blue',ja:'あお',g:'color',c:'#1e88e5'},
+  {w:'yellow',ja:'きいろ',g:'color',c:'#fdd835'},{w:'green',ja:'みどり',g:'color',c:'#43a047'},
+  {w:'pink',ja:'ピンク',g:'color',c:'#f48fb1'},{w:'orange',ja:'オレンジ',g:'color',c:'#fb8c00'},
+  {w:'purple',ja:'むらさき',g:'color',c:'#8e24aa'},{w:'black',ja:'くろ',g:'color',c:'#222222'},
+  {w:'white',ja:'しろ',g:'color',c:'#ffffff'},{w:'brown',ja:'ちゃいろ',g:'color',c:'#8d5524'},
+  // たべもの
+  {w:'apple',ja:'りんご',g:'food',e:'🍎'},{w:'banana',ja:'バナナ',g:'food',e:'🍌'},
+  {w:'bread',ja:'パン',g:'food',e:'🍞'},{w:'milk',ja:'ぎゅうにゅう',g:'food',e:'🥛'},
+  {w:'egg',ja:'たまご',g:'food',e:'🥚'},{w:'rice',ja:'ごはん',g:'food',e:'🍚'},
+  {w:'cake',ja:'ケーキ',g:'food',e:'🍰'},{w:'grapes',ja:'ぶどう',g:'food',e:'🍇'},
+  {w:'strawberry',ja:'いちご',g:'food',e:'🍓'},{w:'carrot',ja:'にんじん',g:'food',e:'🥕'},
+  // かず
+  {w:'one',ja:'いち',g:'number',n:1},{w:'two',ja:'に',g:'number',n:2},
+  {w:'three',ja:'さん',g:'number',n:3},{w:'four',ja:'よん',g:'number',n:4},
+  {w:'five',ja:'ご',g:'number',n:5},{w:'six',ja:'ろく',g:'number',n:6},
+  {w:'seven',ja:'なな',g:'number',n:7},{w:'eight',ja:'はち',g:'number',n:8},
+  {w:'nine',ja:'きゅう',g:'number',n:9},{w:'ten',ja:'じゅう',g:'number',n:10},
+];
+const WORD_MAP = Object.fromEntries(WORDS.map(x=>[x.w,x]));
+
+/* =========================================================
+   せってい
+   ========================================================= */
+const Q_PER_PLAY = 10;
+const MEAT_PER_EVOLVE = 20;
+const BOSS_STAGE = 10;
+const FINAL_STAGE = 11;
+const BOSS_NEED = 8;
+const MAX_REVIEW = 6;          // まちがえた たんごを 1かいに さいだい なんこ まぜるか
+const SAVE_KEY = 'eigo-sodate-v1';
+
+const KINDS = {
+  snake:{name:'ニョロリン'},
+  tiger:{name:'ガオン'},
+};
+const STAGE_PREFIX = ['', 'あかちゃん', 'ちび', '', 'げんき', 'つよい', 'かっこいい', 'つばさ', 'キング', 'ひかりの', 'でんせつの'];
+function stageName(kind, stage){
+  if(!kind || stage<=1) return 'ふしぎな たまご';
+  return STAGE_PREFIX[stage-1] + KINDS[kind].name;
+}
+
+/* =========================================================
+   ほぞん（このたんまつの なかだけ）
+   ========================================================= */
+function newState(){
+  return {current:{kind:null,stage:1,meat:0}, done:[], wrong:{}, seen:{}, totalMeat:0, plays:0};
+}
+let state = load();
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if(s && typeof s==='object' && 'current' in s) return Object.assign(newState(), s);
+  }catch(e){}
+  return newState();
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* =========================================================
+   こうかおん（WebAudio）
+   ========================================================= */
+let actx = null;
+function audio(){
+  if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(actx && actx.state==='suspended') actx.resume();
+  return actx;
+}
+function tone(freq, start, dur, type='sine', vol=.18){
+  const a = audio(); if(!a) return;
+  const t = a.currentTime + start;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+.02);
+  g.gain.exponentialRampToValueAtTime(.001, t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+.05);
+}
+const SFX = {
+  ok(){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.25,'triangle')); },
+  ng(){ tone(330,0,.25,'sine',.14); tone(262,.18,.35,'sine',.14); },
+  tap(){ tone(880,0,.06,'square',.05); },
+  evolve(){ for(let i=0;i<12;i++) tone(300+i*70,i*.09,.18,'triangle',.12); },
+  fanfare(){ [[523,0],[523,.15],[523,.3],[698,.45],[880,.75],[784,1.0],[1047,1.2]].forEach(([f,t])=>tone(f,t,.35,'triangle',.16)); },
+  hit(){ tone(160,0,.15,'sawtooth',.12); tone(110,.08,.2,'square',.08); },
+  crack(){ tone(1200,0,.05,'square',.08); tone(900,.06,.05,'square',.08); },
+};
+
+/* =========================================================
+   よみあげ（えいご）
+   ========================================================= */
+const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let enVoice = null;
+function pickVoice(){
+  if(!canSpeak) return;
+  const vs = speechSynthesis.getVoices();
+  const isUS = v => /en[-_]US/i.test(v.lang);
+  enVoice = vs.find(v=>isUS(v) && /Samantha|Google US English|Aria|Jenny|Zira/i.test(v.name))
+         || vs.find(isUS) || vs.find(v=>/^en/i.test(v.lang)) || null;
+}
+if(canSpeak){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  const btn = document.getElementById('speakBtn');
+  if(!canSpeak){
+    const fb = document.getElementById('fallbackWord');
+    fb.textContent = text; fb.style.display='block';
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; if(enVoice) u.voice = enVoice;
+  u.rate = .8; u.pitch = 1.05; u.volume = 1;
+  u.onstart = ()=>btn.classList.add('talking');
+  u.onend = u.onerror = ()=>btn.classList.remove('talking');
+  speechSynthesis.speak(u);
+}
+
+/* =========================================================
+   え（SVG）
+   ========================================================= */
+let uidN = 0;
+const uid = p => p + (++uidN);
+
+function eggSVG(){
+  const ct=uid('ct'), cb=uid('cb'), gr=uid('eg');
+  const zig = '0,112 20,100 40,118 60,100 80,118 100,100 120,118 140,100 160,118 180,100 200,112';
+  const shell = `
+    <ellipse cx="100" cy="120" rx="56" ry="68" fill="url(#${gr})" stroke="#e2c79a" stroke-width="3"/>
+    <circle cx="78" cy="92" r="9" fill="#ffb4c8"/><circle cx="122" cy="80" r="7" fill="#9fd8ff"/>
+    <circle cx="125" cy="140" r="10" fill="#b9ef9a"/><circle cx="80" cy="150" r="7" fill="#ffd66b"/>
+    <circle cx="103" cy="120" r="6" fill="#d4b3ff"/>`;
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="${gr}" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fffef5"/><stop offset="1" stop-color="#ffecc7"/></radialGradient>
+      <clipPath id="${ct}"><polygon points="0,0 200,0 ${zig.split(' ').reverse().join(' ')}"/></clipPath>
+      <clipPath id="${cb}"><polygon points="${zig} 200,200 0,200"/></clipPath>
+    </defs>
+    <ellipse cx="100" cy="190" rx="48" ry="7" fill="rgba(0,0,0,.12)"/>
+    <g class="egg-bot" clip-path="url(#${cb})">${shell}</g>
+    <g class="egg-top" clip-path="url(#${ct})">${shell}</g>
+    <polyline class="crack" points="44,112 60,100 80,118 100,100 120,118 140,100 156,112" fill="none" stroke="#8a5a2b" stroke-width="3.5" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function hsl(h,s,l){ return `hsl(${h},${s}%,${l}%)`; }
+
+function wingsSVG(cx, cy, col, edge){
+  const w = `M${cx-12},${cy} C${cx-50},${cy-45} ${cx-82},${cy-35} ${cx-78},${cy-2} C${cx-66},${cy-8} ${cx-60},${cy+4} ${cx-64},${cy+14} C${cx-48},${cy+8} ${cx-38},${cy+20} ${cx-12},${cy+12} Z`;
+  return `<path d="${w}" fill="${col}" stroke="${edge}" stroke-width="3"/>
+          <path d="${w}" fill="${col}" stroke="${edge}" stroke-width="3" transform="translate(${cx*2},0) scale(-1,1)"/>`;
+}
+function crownSVG(x, b){
+  return `<path d="M${x-19},${b} L${x-19},${b-17} L${x-9},${b-7} L${x},${b-22} L${x+9},${b-7} L${x+19},${b-17} L${x+19},${b} Z"
+     fill="#ffd23f" stroke="#d99a00" stroke-width="2.5" stroke-linejoin="round"/>
+     <circle cx="${x}" cy="${b-6}" r="3.6" fill="#ff4d6d"/><circle cx="${x-12}" cy="${b-5}" r="2.4" fill="#4aa3ff"/><circle cx="${x+12}" cy="${b-5}" r="2.4" fill="#3cc26b"/>`;
+}
+function sparklesSVG(){
+  const pts = [[30,40],[170,50],[20,120],[180,130],[60,15],[145,20]];
+  return pts.map(([x,y],i)=>`<path class="spark" style="animation-delay:${i*.23}s" d="M${x},${y-9} L${x+2.5},${y-2.5} L${x+9},${y} L${x+2.5},${y+2.5} L${x},${y+9} L${x-2.5},${y+2.5} L${x-9},${y} L${x-2.5},${y-2.5} Z" fill="#fff6a8" stroke="#ffc400" stroke-width="1.5"/>`).join('');
+}
+
+function creatureSVG(kind, stage, mood){
+  if(!kind || stage<=1) return eggSVG();
+  const t = (stage-2)/(FINAL_STAGE-2);           // 0〜1
+  const final = stage>=FINAL_STAGE;
+  const sc = .5 + .5*t;                          // おおきさ
+  const happy = mood==='happy';
+  const auraId = uid('au');
+  let back='', body='', front='';
+  let defs = `<radialGradient id="${auraId}"><stop offset="0" stop-color="${final?'#fff6b0':'#bfe8ff'}" stop-opacity=".95"/>
+     <stop offset=".6" stop-color="${final?'#ffb3f0':'#8fd0ff'}" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
+  if(stage>=BOSS_STAGE) back += `<circle cx="100" cy="112" r="96" fill="url(#${auraId})"/>`;
+  if(final){
+    const rb = uid('rb');
+    defs += `<linearGradient id="${rb}" x1="0" x2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".25" stop-color="#ffd93d"/>
+      <stop offset=".5" stop-color="#6bcb77"/><stop offset=".75" stop-color="#4d96ff"/><stop offset="1" stop-color="#b15cff"/></linearGradient>`;
+    back += `<path d="M10,150 A90,90 0 0 1 190,150" fill="none" stroke="url(#${rb})" stroke-width="10" opacity=".7"/>`;
+  }
+  const wingCol = final ? '#fff3b0' : '#ffffff', wingEdge = final ? '#e0a800' : '#9ccfff';
+
+  let head; // かんむりの いち
+  if(kind==='snake'){
+    const main = final ? '#f2c230' : hsl(115+35*t, 55, 72-30*t);
+    const dark = final ? '#c48a00' : hsl(115+35*t, 60, 54-30*t);
+    const belly= final ? '#fff2b0' : '#fff7cc';
+    const P = 'M42,170 C18,148 64,124 98,150 C124,170 166,166 154,136 C146,114 122,114 119,98';
+    head = {x:120};
+    if(stage>=8) back += wingsSVG(120, 125, wingCol, wingEdge);
+    body += `<ellipse cx="100" cy="186" rx="60" ry="7" fill="rgba(0,0,0,.12)"/>`;
+    body += `<path d="${P}" fill="none" stroke="${dark}" stroke-width="30" stroke-linecap="round"/>`;
+    body += `<path d="${P}" fill="none" stroke="${main}" stroke-width="25" stroke-linecap="round"/>`;
+    body += `<path d="${P}" fill="none" stroke="${belly}" stroke-width="8" stroke-linecap="round" opacity=".85"/>`;
+    if(stage>=5) body += `<path d="${P}" fill="none" stroke="${dark}" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 22" stroke-dashoffset="8"/>`;
+    if(stage>=7){ // つの
+      body += `<path d="M102,60 L104,34 L115,55 Z M138,60 L136,34 L125,55 Z" fill="#ffd23f" stroke="#d99a00" stroke-width="2.5" stroke-linejoin="round"/>`;
+    }
+    body += `<ellipse cx="120" cy="78" rx="35" ry="29" fill="${main}" stroke="${dark}" stroke-width="3"/>`;
+    if(stage>=6){ // スカーフ
+      body += `<path d="M96,100 Q120,114 144,100 L146,110 Q120,126 94,110 Z" fill="#ff5d5d" stroke="#c73636" stroke-width="2"/>
+               <path d="M132,112 L146,134 L134,135 L126,114 Z" fill="#ff5d5d" stroke="#c73636" stroke-width="2"/>`;
+    }
+    if(stage>=4) body += `<ellipse cx="97" cy="88" rx="7" ry="4.5" fill="#ff9fb8" opacity=".8"/><ellipse cx="143" cy="88" rx="7" ry="4.5" fill="#ff9fb8" opacity=".8"/>`;
+    if(happy){
+      body += `<path d="M100,75 q8,-10 16,0 M124,75 q8,-10 16,0" fill="none" stroke="#3b3355" stroke-width="4" stroke-linecap="round"/>`;
+      body += `<path d="M108,88 q12,16 24,0 Z" fill="#c0392b"/><path d="M120,96 l0,12 l-5,6 M120,108 l5,6" stroke="#ff4d6d" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    }else{
+      body += `<circle cx="108" cy="72" r="9" fill="#fff"/><circle cx="132" cy="72" r="9" fill="#fff"/>
+               <circle cx="109" cy="73" r="5.5" fill="#2b2140"/><circle cx="133" cy="73" r="5.5" fill="#2b2140"/>
+               <circle cx="111" cy="71" r="2" fill="#fff"/><circle cx="135" cy="71" r="2" fill="#fff"/>
+               <path d="M111,90 q9,7 18,0" fill="none" stroke="#3b3355" stroke-width="3" stroke-linecap="round"/>`;
+    }
+  }else{ // tiger
+    const fur = final ? '#fffbe8' : '#ffffff';
+    const line = final ? '#e8c45a' : '#cfd6df';
+    const stripe = final ? '#d4a017' : (stage>=5 ? '#2f2f3a' : '#8a8f9a');
+    const eye = final ? '#e0a800' : '#4aa3ff';
+    head = {x:100};
+    if(stage>=8) back += wingsSVG(100, 125, wingCol, wingEdge);
+    body += `<ellipse cx="100" cy="186" rx="55" ry="7" fill="rgba(0,0,0,.12)"/>`;
+    // しっぽ
+    body += `<path d="M138,165 C172,160 178,130 160,112" fill="none" stroke="${line}" stroke-width="15" stroke-linecap="round"/>
+             <path d="M138,165 C172,160 178,130 160,112" fill="none" stroke="${fur}" stroke-width="11" stroke-linecap="round"/>`;
+    if(stage>=4) body += `<path d="M138,165 C172,160 178,130 160,112" fill="none" stroke="${stripe}" stroke-width="11" stroke-dasharray="4 10"/>`;
+    // からだ
+    body += `<ellipse cx="100" cy="152" rx="44" ry="32" fill="${fur}" stroke="${line}" stroke-width="3"/>`;
+    if(stage>=5) body += `<path d="M70,135 q6,8 2,16 M130,135 q-6,8 -2,16 M84,128 q4,8 0,14 M116,128 q-4,8 0,14" stroke="${stripe}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+    body += `<ellipse cx="78" cy="180" rx="15" ry="9" fill="${fur}" stroke="${line}" stroke-width="3"/>
+             <ellipse cx="122" cy="180" rx="15" ry="9" fill="${fur}" stroke="${line}" stroke-width="3"/>`;
+    if(stage>=6){ // スカーフ
+      body += `<path d="M68,126 Q100,142 132,126 L134,136 Q100,154 66,136 Z" fill="#ff5d5d" stroke="#c73636" stroke-width="2"/>
+               <path d="M114,140 L126,162 L114,162 L108,142 Z" fill="#ff5d5d" stroke="#c73636" stroke-width="2"/>`;
+    }
+    // みみ
+    body += `<circle cx="67" cy="62" r="15" fill="${fur}" stroke="${line}" stroke-width="3"/><circle cx="133" cy="62" r="15" fill="${fur}" stroke="${line}" stroke-width="3"/>
+             <circle cx="67" cy="63" r="8" fill="#ffc2d1"/><circle cx="133" cy="63" r="8" fill="#ffc2d1"/>`;
+    if(stage>=7) body += `<path d="M86,60 L90,32 L98,57 Z M114,60 L110,32 L102,57 Z" fill="#ffd23f" stroke="#d99a00" stroke-width="2.5" stroke-linejoin="round"/>`;
+    // あたま
+    body += `<circle cx="100" cy="96" r="42" fill="${fur}" stroke="${line}" stroke-width="3"/>`;
+    body += `<path d="M100,56 L100,70 M88,58 L91,69 M112,58 L109,69" stroke="${stripe}" stroke-width="4.5" stroke-linecap="round"/>`;
+    if(stage>=3) body += `<path d="M59,94 L73,96 M60,105 L73,103 M141,94 L127,96 M140,105 L127,103" stroke="${stripe}" stroke-width="4" stroke-linecap="round"/>`;
+    if(stage>=4) body += `<ellipse cx="74" cy="110" rx="7" ry="4.5" fill="#ffb3c6" opacity=".8"/><ellipse cx="126" cy="110" rx="7" ry="4.5" fill="#ffb3c6" opacity=".8"/>`;
+    body += `<ellipse cx="100" cy="113" rx="19" ry="13" fill="#fff" stroke="${line}" stroke-width="2"/>`;
+    body += `<path d="M94,104 L106,104 L100,111 Z" fill="#ff8fab"/>`;
+    if(happy){
+      body += `<path d="M76,92 q8,-10 16,0 M108,92 q8,-10 16,0" fill="none" stroke="#3b3355" stroke-width="4" stroke-linecap="round"/>`;
+      body += `<path d="M90,114 q10,16 20,0 Z" fill="#c0392b"/><path d="M95,119 q5,5 10,0" fill="#ff8fab"/>`;
+    }else{
+      body += `<circle cx="84" cy="90" r="9.5" fill="#fff" stroke="#d6dde6" stroke-width="1.5"/><circle cx="116" cy="90" r="9.5" fill="#fff" stroke="#d6dde6" stroke-width="1.5"/>
+               <circle cx="85" cy="91" r="6" fill="${eye}"/><circle cx="117" cy="91" r="6" fill="${eye}"/>
+               <circle cx="85" cy="91" r="3" fill="#1b1b2b"/><circle cx="117" cy="91" r="3" fill="#1b1b2b"/>
+               <circle cx="87" cy="88.5" r="1.8" fill="#fff"/><circle cx="119" cy="88.5" r="1.8" fill="#fff"/>
+               <path d="M100,111 L100,116 M100,116 q-6,5 -10,1 M100,116 q6,5 10,1" stroke="#3b3355" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    }
+  }
+  if(stage>=9) front += crownSVG(head.x, 34);
+  if(stage>=BOSS_STAGE) front += sparklesSVG();
+  if(happy) front += `<text x="160" y="50" font-size="26">💕</text>`;
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>
+    <g transform="translate(100,190) scale(${sc}) translate(-100,-190)">${back}${body}${front}</g></svg>`;
+}
+
+function bossSVG(down){
+  const eyes = down
+    ? `<path d="M62,82 l24,24 M86,82 l-24,24 M114,82 l24,24 M138,82 l-24,24" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`
+    : `<circle cx="74" cy="94" r="17" fill="#fff"/><circle cx="126" cy="94" r="17" fill="#fff"/>
+       <circle cx="78" cy="97" r="8" fill="#e8002d"/><circle cx="122" cy="97" r="8" fill="#e8002d"/>
+       <path d="M54,72 L92,84 M146,72 L108,84" stroke="#2b1240" stroke-width="7" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="100" cy="190" rx="70" ry="8" fill="rgba(0,0,0,.15)"/>
+    <path d="M58,62 L40,14 L84,50 Z M142,62 L160,14 L116,50 Z" fill="#ffd54f" stroke="#c99500" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M26,186 C14,104 46,40 100,40 C154,40 186,104 174,186 Z" fill="#7b3fa0" stroke="#4b2066" stroke-width="4"/>
+    <circle cx="48" cy="150" r="9" fill="#9a5cc2"/><circle cx="152" cy="140" r="12" fill="#9a5cc2"/><circle cx="140" cy="172" r="7" fill="#9a5cc2"/>
+    <path d="M14,130 L4,118 L22,120 M186,130 L196,118 L178,120" stroke="#4b2066" stroke-width="5" stroke-linecap="round" fill="none"/>
+    ${eyes}
+    <path d="M58,134 Q100,${down?'124':'168'} 142,134 Z" fill="#2b1240"/>
+    <path d="M68,136 l8,12 l8,-10 M116,138 l8,10 l8,-12" fill="#fff"/>
+  </svg>`;
+}
+
+/* =========================================================
+   がめん きりかえ
+   ========================================================= */
+const $ = id => document.getElementById(id);
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
+}
+function ask(msg, yes, no){
+  return new Promise(res=>{
+    $('dlgMsg').textContent = msg; $('dlgYes').textContent = yes; $('dlgNo').textContent = no;
+    $('dlg').classList.add('open');
+    const done = v=>{ $('dlg').classList.remove('open'); $('dlgYes').onclick=$('dlgNo').onclick=null; SFX.tap(); res(v); };
+    $('dlgYes').onclick = ()=>done(true); $('dlgNo').onclick = ()=>done(false);
+  });
+}
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+function particles(emoji, x, y, n=6){
+  for(let i=0;i<n;i++){
+    const p = document.createElement('div');
+    p.className='particle'; p.textContent = emoji;
+    p.style.left = (x - 17 + (Math.random()*60-30))+'px';
+    p.style.top = (y - 17 + (Math.random()*30-15))+'px';
+    p.style.setProperty('--dx', (Math.random()*120-60)+'px');
+    p.style.animationDelay = (i*.07)+'s';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 1700);
+  }
+}
+function centerOf(el){ const r = el.getBoundingClientRect(); return [r.left+r.width/2, r.top+r.height/2]; }
+function restartAnim(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+/* =========================================================
+   ホーム
+   ========================================================= */
+function displayCreature(){
+  const c = state.current;
+  if(c) return {kind:c.kind, stage:c.stage};
+  const last = state.done[state.done.length-1];
+  return last ? {kind:last.kind, stage:FINAL_STAGE} : {kind:null, stage:1};
+}
+function renderHome(){
+  const c = state.current;
+  const btns = $('homeBtns');
+  btns.innerHTML = '';
+  const hc = $('homeCreature');
+  if(!c){ // ぜんぶ そだてた
+    hc.innerHTML = `<div style="display:flex;width:100%;height:100%"><div style="flex:1" class="idle">${creatureSVG('snake',FINAL_STAGE)}</div><div style="flex:1" class="idle">${creatureSVG('tiger',FINAL_STAGE)}</div></div>`;
+    $('homeName').innerHTML = '🎉 ぜんぶ そだてたね！<div class="lvl">おめでとう！ れんしゅうは つづけられるよ</div>';
+    $('meatBox').classList.add('hidden');
+    addBtn(btns, 'れんしゅう する ▶', 'big', ()=>startPlay('normal'));
+    addBtn(btns, '📖 ずかん', 'big blue sub', openZukan);
+    show('home'); return;
+  }
+  $('meatBox').classList.remove('hidden');
+  hc.innerHTML = `<div class="${c.stage<=1?'':'idle'}" style="width:100%;height:100%">${creatureSVG(c.kind, c.stage)}</div>`;
+  $('homeName').innerHTML = `${stageName(c.kind,c.stage)}<div class="lvl">${c.stage}だんかいめ / ${FINAL_STAGE}</div>`;
+  const meat = Math.min(c.meat, MEAT_PER_EVOLVE);
+  $('meatFill').style.width = (meat/MEAT_PER_EVOLVE*100)+'%';
+  if(c.stage>=BOSS_STAGE){
+    $('meatText').textContent = '⚔️ ボスと たたかえるよ！';
+    addBtn(btns, '⚔️ ボスと たたかう', 'big red', ()=>startPlay('boss'));
+    addBtn(btns, 'れんしゅう する', 'big sub', ()=>startPlay('normal'));
+  }else{
+    $('meatText').textContent = `🍖 ${meat} / ${MEAT_PER_EVOLVE}　あと ${MEAT_PER_EVOLVE-meat}こで ${c.stage<=1?'うまれるよ':'へんしん'}！`;
+    addBtn(btns, 'あそぶ ▶', 'big', ()=>startPlay('normal'));
+  }
+  addBtn(btns, '📖 ずかん', 'big blue sub', openZukan);
+  show('home');
+}
+function addBtn(parent, label, cls, fn){
+  const b = document.createElement('button');
+  b.className = cls; b.textContent = label;
+  b.addEventListener('click', ()=>{ SFX.tap(); fn(); });
+  parent.appendChild(b);
+}
+$('homeCreature').addEventListener('click', ()=>{
+  const inner = $('homeCreature').firstElementChild; if(!inner) return;
+  const d = displayCreature();
+  if(d.stage<=1){ restartAnim(inner,'wobble'); setTimeout(()=>inner.classList.remove('wobble'),1400); return; }
+  if(state.current) inner.innerHTML = creatureSVG(d.kind, d.stage, 'happy');
+  inner.classList.remove('idle'); restartAnim(inner,'happy');
+  const [x,y] = centerOf(inner); particles('💕', x, y-40, 3);
+  setTimeout(()=>{ inner.classList.remove('happy'); inner.classList.add('idle'); if(state.current) inner.innerHTML = creatureSVG(d.kind,d.stage); }, 1000);
+});
+
+/* =========================================================
+   もんだい づくり
+   ========================================================= */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function buildQuestions(){
+  // まちがえた たんごを さきに（まちがえた かいすうが おおい じゅん）
+  const review = Object.entries(state.wrong).filter(([w,n])=>n>0 && WORD_MAP[w])
+    .sort((a,b)=>b[1]-a[1]).slice(0, MAX_REVIEW).map(([w])=>w);
+  const rest = shuffle(WORDS.map(x=>x.w).filter(w=>!review.includes(w)))
+    .sort((a,b)=>(state.seen[a]||0)-(state.seen[b]||0));   // あまり でていない ことばを ゆうせん
+  const picked = shuffle(review.concat(rest.slice(0, Q_PER_PLAY-review.length)));
+  return picked.map(w=>{
+    const ans = WORD_MAP[w];
+    const others = shuffle(WORDS.filter(x=>x.g===ans.g && x.w!==w)).slice(0,3);
+    return {ans, opts: shuffle([ans, ...others])};
+  });
+}
+function picHTML(x){
+  if(x.g==='color'){
+    const border = x.w==='white' ? '#bbb' : 'rgba(0,0,0,.08)';
+    return `<div class="colordot" style="background:${x.c};border-color:${border}"></div>`;
+  }
+  if(x.g==='number'){
+    return `<div class="numpic"><b>${x.n}</b><div class="numdots">${'<i></i>'.repeat(x.n)}</div></div>`;
+  }
+  return `<div class="pic">${x.e}</div>`;
+}
+
+/* =========================================================
+   プレイ
+   ========================================================= */
+let play = null;
+function startPlay(mode){
+  audio();
+  play = {mode, qs:buildQuestions(), i:0, correct:0, wrong:0, results:[], locked:false};
+  const d = displayCreature();
+  play.kind = d.kind; play.stage = d.stage;
+  $('qCreature').innerHTML = `<div class="${d.stage<=1?'':'idle'}" style="width:100%;height:100%">${creatureSVG(d.kind,d.stage)}</div>`;
+  const boss = mode==='boss';
+  $('qBoss').classList.toggle('hidden', !boss);
+  $('hpWrap').style.display = boss ? 'flex' : 'none';
+  if(boss){ $('qBoss').innerHTML = `<div class="bossidle" style="width:100%;height:100%">${bossSVG(false)}</div>`; $('hpFill').style.width='100%'; }
+  $('qMeat').textContent = '🍖0';
+  $('fallbackWord').style.display='none';
+  show('quiz');
+  showQuestion();
+}
+function renderDots(){
+  const d = $('dots'); d.innerHTML='';
+  for(let i=0;i<Q_PER_PLAY;i++){
+    const s = document.createElement('span');
+    if(i<play.results.length) s.className = play.results[i] ? 'o' : 'x';
+    else if(i===play.i) s.className='now';
+    d.appendChild(s);
+  }
+}
+function showQuestion(){
+  const q = play.qs[play.i];
+  play.locked = false;
+  renderDots();
+  const g = $('grid'); g.innerHTML='';
+  q.opts.forEach(o=>{
+    const b = document.createElement('button');
+    b.className='card'; b.dataset.w = o.w;
+    b.innerHTML = picHTML(o) + `<div class="ja">${o.ja}</div>`;
+    b.addEventListener('click', ()=>answer(o.w, b));
+    g.appendChild(b);
+  });
+  if(!canSpeak) $('fallbackWord').textContent = q.ans.w;
+  speak(q.ans.w);
+}
+$('speakBtn').addEventListener('click', ()=>{ if(play) speak(play.qs[play.i].ans.w); });
+
+async function answer(w, btn){
+  if(play.locked) return;
+  play.locked = true;
+  const q = play.qs[play.i];
+  const ok = w===q.ans.w;
+  state.seen[q.ans.w] = (state.seen[q.ans.w]||0)+1;
+  play.results.push(ok);
+  const fb = $('fb');
+  const creatureBox = $('qCreature').firstElementChild;
+  if(ok){
+    play.correct++;
+    delete state.wrong[q.ans.w];
+    btn.classList.add('ok');
+    [...$('grid').children].forEach(c=>{ if(c!==btn) c.classList.add('dim'); });
+    SFX.ok();
+    fb.innerHTML = `<div class="t">せいかい！</div>`;
+    restartAnim(fb,'show');
+    // いきものが よろこぶ
+    if(play.stage>1) creatureBox.innerHTML = creatureSVG(play.kind, play.stage, 'happy');
+    creatureBox.classList.remove('idle'); restartAnim(creatureBox, play.stage>1?'happy':'wobble');
+    const [cx,cy] = centerOf(creatureBox);
+    particles('🍖', cx, cy-20, 1); particles('💕', cx, cy-30, 3); particles('⭐', ...centerOf(btn), 4);
+    $('qMeat').textContent = '🍖'+play.correct;
+    if(play.mode==='boss'){
+      await sleep(350);
+      SFX.hit();
+      const bb = $('qBoss').firstElementChild;
+      restartAnim(bb,'bosshit');
+      $('hpFill').style.width = Math.max(0, (BOSS_NEED-play.correct)/BOSS_NEED*100)+'%';
+      particles('💥', ...centerOf(bb), 2);
+      await sleep(1000);
+    }else{
+      await sleep(1350);
+    }
+    creatureBox.classList.remove('happy','wobble');
+    if(play.stage>1){ creatureBox.innerHTML = creatureSVG(play.kind, play.stage); creatureBox.classList.add('idle'); }
+  }else{
+    play.wrong++;
+    state.wrong[q.ans.w] = (state.wrong[q.ans.w]||0)+1;
+    btn.classList.add('ng');
+    const right = [...$('grid').children].find(c=>c.dataset.w===q.ans.w);
+    right.classList.add('ok');
+    [...$('grid').children].forEach(c=>{ if(c!==btn && c!==right) c.classList.add('dim'); });
+    SFX.ng();
+    fb.innerHTML = `<div class="t ng">ざんねん…</div><div class="s">こたえは「${q.ans.ja}」</div>`;
+    restartAnim(fb,'show');
+    await sleep(700);
+    speak(q.ans.w);
+    await sleep(1900);
+  }
+  fb.classList.remove('show');
+  save();
+  play.i++;
+  renderDots();
+  if(play.mode==='boss'){
+    if(play.correct>=BOSS_NEED) return endBoss(true);
+    if(play.wrong > Q_PER_PLAY-BOSS_NEED) return endBoss(false);
+  }
+  if(play.i>=Q_PER_PLAY) return finishPlay();
+  showQuestion();
+}
+
+$('quitBtn').addEventListener('click', async ()=>{
+  if(!play || play.locked) return;
+  play.locked = true;
+  const yes = await ask('とちゅうで やめる？\n（もらった おにくは そのまま もらえるよ）', 'やめる', 'つづける');
+  if(!play) return;
+  if(!yes){ play.locked = false; return; }
+  if(canSpeak) speechSynthesis.cancel();
+  if(play.mode==='boss'){ addMeat(play.correct, false); save(); play=null; renderHome(); }
+  else finishPlay();
+});
+
+/* おにくを ふやす。へんしん できるなら true */
+function addMeat(n, grow){
+  state.totalMeat += n;
+  const c = state.current;
+  if(!c || !grow) return false;
+  if(c.stage>=BOSS_STAGE){ c.meat = Math.min(MEAT_PER_EVOLVE, c.meat+n); return false; }
+  c.meat += n;
+  return c.meat >= MEAT_PER_EVOLVE;
+}
+function hatchKind(){
+  const doneKinds = state.done.map(d=>d.kind);
+  const left = Object.keys(KINDS).filter(k=>!doneKinds.includes(k));
+  return left.length===Object.keys(KINDS).length ? left[Math.floor(Math.random()*left.length)] : left[0];
+}
+
+let queue = [];
+function finishPlay(){
+  if(canSpeak) speechSynthesis.cancel();
+  const n = play.correct;
+  const total = play.results.length;
+  state.plays++;
+  const evolve = addMeat(n, true);
+  queue = [];
+  if(evolve){
+    const c = state.current;
+    const from = c.stage;
+    c.meat -= MEAT_PER_EVOLVE;
+    if(from===1) c.kind = hatchKind();
+    c.stage++;
+    if(c.stage>=BOSS_STAGE) c.meat = 0;
+    queue.push({type:'evolve', kind:c.kind, from, to:c.stage});
+  }
+  save();
+  // けっか がめん
+  $('resTitle').textContent = n===total && total>0 ? 'ぜんもん せいかい！' : n>=7 ? 'すごい！' : n>=4 ? 'よく がんばったね！' : 'つぎも がんばろう！';
+  $('resStars').textContent = '';
+  $('resMeat').innerHTML = `${total}もんちゅう ${n}もん せいかい<br>🍖 おにく ＋${n}こ`;
+  const d = {kind:play.kind, stage:play.stage};
+  $('resCreature').innerHTML = `<div class="${d.stage>1?'happy':'wobble'}" style="width:100%;height:100%">${creatureSVG(d.kind,d.stage, n>0?'happy':undefined)}</div>`;
+  $('resNext').textContent = queue.length ? 'あれ？ なにか おきるよ…！' : 'つぎへ';
+  play = null;
+  show('result');
+  // ほしを ひとつずつ
+  const stars = Math.round(n/Q_PER_PLAY*5);
+  (async()=>{ for(let i=0;i<5;i++){ await sleep(180); $('resStars').textContent += i<stars ? '⭐' : '☆'; if(i<stars) tone(700+i*120,0,.12,'triangle',.1);} })();
+  if(n>0) setTimeout(()=>particles('🍖', innerWidth/2, innerHeight*.3, Math.min(n,8)), 300);
+}
+$('resNext').addEventListener('click', ()=>{ SFX.tap(); runQueue(); });
+
+async function endBoss(win){
+  if(canSpeak) speechSynthesis.cancel();
+  const bb = $('qBoss').firstElementChild;
+  addMeat(play.correct, false);
+  queue = [];
+  if(win){
+    bb.classList.remove('bossidle'); bb.innerHTML = bossSVG(true); restartAnim(bb,'bossdown');
+    SFX.fanfare();
+    const fb = $('fb'); fb.innerHTML = `<div class="t">かった！</div>`; restartAnim(fb,'show');
+    const c = state.current;
+    const kind = c.kind;
+    c.stage = FINAL_STAGE; c.meat = 0;
+    const d = new Date();
+    state.done.push({kind, date:`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`});
+    state.current = state.done.length >= Object.keys(KINDS).length ? null : {kind:null, stage:1, meat:0};
+    save();
+    queue.push({type:'evolve', kind, from:BOSS_STAGE, to:FINAL_STAGE});
+    queue.push(state.current ? {type:'egg'} : {type:'ending'});
+    await sleep(2200);
+    fb.classList.remove('show');
+    play = null;
+    runQueue();
+  }else{
+    save();
+    $('resTitle').textContent = 'まけちゃった…';
+    $('resStars').textContent = '💪';
+    $('resMeat').innerHTML = `${play.results.length}もんちゅう ${play.correct}もん せいかい<br>${BOSS_NEED}もん せいかいで かてるよ。<br>もういちど ちょうせんしよう！`;
+    $('resCreature').innerHTML = `<div class="idle" style="width:100%;height:100%">${creatureSVG(play.kind, play.stage)}</div>`;
+    $('resNext').textContent = 'つぎへ';
+    play = null;
+    show('result');
+  }
+}
+
+/* =========================================================
+   へんしん・うまれる えんしゅつ
+   ========================================================= */
+async function runQueue(){
+  const job = queue.shift();
+  if(!job){ renderHome(); return; }
+  if(job.type==='evolve') await (job.from===1 ? doHatch(job) : doEvolve(job));
+  else if(job.type==='egg') await doNewEgg();
+  else if(job.type==='ending') await doEnding();
+}
+function evoReset(msg){
+  show('evolve');
+  $('evoMsg').textContent = msg;
+  $('evoName').style.visibility='hidden';
+  $('evoNext').style.visibility='hidden';
+}
+function evoDone(name, btnLabel='やったね！'){
+  $('evoName').textContent = name;
+  $('evoName').style.visibility='visible';
+  const b = $('evoNext'); b.textContent = btnLabel; b.style.visibility='visible';
+}
+$('evoNext').addEventListener('click', ()=>{ SFX.tap(); $('evoNext').style.visibility='hidden'; runQueue(); });
+
+async function doHatch(job){
+  evoReset('あれ？ たまごが…');
+  const box = $('evoBox');
+  box.innerHTML = `<div class="wobble" id="eggWrap" style="width:100%;height:100%;position:absolute">${eggSVG()}</div>`;
+  const egg = $('eggWrap');
+  await sleep(1500);
+  SFX.crack(); egg.classList.add('cracking');
+  $('evoMsg').textContent = 'ピキッ… ピキピキッ！';
+  egg.style.animationDuration = '.3s';
+  await sleep(1300);
+  SFX.crack(); SFX.evolve();
+  egg.classList.remove('wobble'); egg.classList.add('hatched');
+  const born = document.createElement('div');
+  born.className = 'appear'; born.style.cssText = 'width:100%;height:100%;position:absolute';
+  born.innerHTML = creatureSVG(job.kind, job.to, 'happy');
+  box.appendChild(born);
+  particles('✨', ...centerOf(box), 8);
+  await sleep(500);
+  SFX.fanfare();
+  $('evoMsg').textContent = `${KINDS[job.kind].name}が うまれた！`;
+  await sleep(900);
+  born.className='idle'; born.innerHTML = creatureSVG(job.kind, job.to);
+  evoDone(stageName(job.kind, job.to));
+}
+async function doEvolve(job){
+  evoReset(`${stageName(job.kind, job.from)}の ようすが…？`);
+  const box = $('evoBox');
+  box.innerHTML = `<div id="evA" style="width:100%;height:100%;position:absolute">${creatureSVG(job.kind, job.from)}</div>
+                   <div id="evB" style="width:100%;height:100%;position:absolute;opacity:0">${creatureSVG(job.kind, job.to)}</div>`;
+  const A=$('evA'), B=$('evB');
+  await sleep(1100);
+  SFX.evolve();
+  A.classList.add('flash'); B.classList.add('flash');
+  // かわりばんこに みせる
+  for(let i=0;i<10;i++){
+    const showB = i%2===1;
+    A.style.opacity = showB?0:1; B.style.opacity = showB?1:0;
+    await sleep(Math.max(90, 260 - i*18));
+  }
+  A.remove(); B.classList.remove('flash'); B.style.opacity=1;
+  restartAnim(B,'appear');
+  particles('✨', ...centerOf(box), 10);
+  SFX.fanfare();
+  $('evoMsg').textContent = job.to===FINAL_STAGE ? 'さいごの へんしん！' : 'へんしん した！';
+  await sleep(900);
+  B.innerHTML = creatureSVG(job.kind, job.to, 'happy');
+  B.className='happy';
+  evoDone(stageName(job.kind, job.to), job.to===FINAL_STAGE ? 'ずかんに のったよ！' : 'やったね！');
+  if(job.to===BOSS_STAGE) $('evoMsg').textContent = 'ボスと たたかえるように なった！';
+}
+async function doNewEgg(){
+  evoReset('あたらしい たまごを もらったよ！');
+  $('evoBox').innerHTML = `<div class="appear" style="width:100%;height:100%;position:absolute">${eggSVG()}</div>`;
+  SFX.ok();
+  await sleep(900);
+  evoDone('ふしぎな たまご', 'そだてる！');
+}
+async function doEnding(){
+  evoReset('🎉 ぜんぶ そだてたね！ 🎉');
+  $('evoBox').innerHTML = `<div class="appear" style="display:flex;width:100%;height:100%;position:absolute">
+     <div style="flex:1;position:relative">${creatureSVG('snake',FINAL_STAGE,'happy')}</div>
+     <div style="flex:1;position:relative">${creatureSVG('tiger',FINAL_STAGE,'happy')}</div></div>`;
+  SFX.fanfare();
+  for(let i=0;i<3;i++){ particles(['🎉','⭐','✨'][i], innerWidth/2, innerHeight/2, 8); await sleep(400); }
+  evoDone('ニョロリン と ガオン', 'おめでとう！');
+}
+
+/* =========================================================
+   ずかん
+   ========================================================= */
+function openZukan(){
+  const list = $('zList'); list.innerHTML='';
+  Object.keys(KINDS).forEach(kind=>{
+    const done = state.done.find(d=>d.kind===kind);
+    const growing = state.current && state.current.kind===kind;
+    const card = document.createElement('div'); card.className='zcard';
+    if(done){
+      let strip = '';
+      for(let s=1;s<=FINAL_STAGE;s++) strip += `<div>${creatureSVG(kind,s)}${s}</div>`;
+      card.innerHTML = `<h3>${stageName(kind,FINAL_STAGE)}</h3>
+        <div class="zmain idle">${creatureSVG(kind,FINAL_STAGE)}</div>
+        <div class="zinfo">🏆 ${done.date} に そだてたよ</div>
+        <div class="zstrip">${strip}</div>`;
+    }else if(growing){
+      card.innerHTML = `<h3>${stageName(kind,state.current.stage)}</h3>
+        <div class="zmain idle">${creatureSVG(kind,state.current.stage)}</div>
+        <div class="zinfo">🌱 いま そだてて いるよ（${state.current.stage}だんかいめ）</div>`;
+    }else{
+      card.innerHTML = `<h3>？？？</h3><div class="zmain unknown">${creatureSVG(kind,FINAL_STAGE)}</div>
+        <div class="zinfo">まだ あって いないよ</div>`;
+    }
+    list.appendChild(card);
+  });
+  const info = document.createElement('div'); info.className='zcard';
+  const wrongN = Object.keys(state.wrong).length;
+  info.innerHTML = `<div class="zinfo">🍖 これまでの おにく：${state.totalMeat}こ</div>
+    <div class="zinfo">🎮 あそんだ かいすう：${state.plays}かい</div>
+    <div class="zinfo">📝 れんしゅう ちゅうの ことば：${wrongN}こ</div>`;
+  list.appendChild(info);
+  show('zukan');
+  $('zukan').scrollTop = 0;
+}
+$('zBack').addEventListener('click', ()=>{ SFX.tap(); renderHome(); });
+$('resetBtn').addEventListener('click', async ()=>{
+  if(!await ask('ほんとうに さいしょから やりなおす？\nそだてた いきものも きえるよ。', 'やりなおす', 'やめておく')) return;
+  if(!await ask('ほんとうに いいの？\nもとに もどせないよ。', 'はい', 'やめておく')) return;
+  state = newState(); save(); renderHome();
+});
+
+renderHome();
+</script>
+</body>
+</html>
